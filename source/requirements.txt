@@ -1,0 +1,12 @@
+# Pinned versions the v7 package was built and validated with (Python 3.13). pip install -r requirements.txt
+# Only numpy is needed for predict.py, simulate.py, jet_path.py and tests.py; the rest rebuild the CAD and pictures.
+numpy==2.5.3
+cadquery==2.8.0
+cadquery-ocp==7.9.3.1.1
+manifold3d==3.5.5
+trimesh==5.2.2
+rtree==1.4.1
+scipy==1.18.1
+matplotlib==3.11.2
+pillow==12.3.0
+vtk==9.6.2
