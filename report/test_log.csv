@@ -1,0 +1,5 @@
+run,coins,load_g,lift_m,time_s,P_out_mW,eta_120Lph_percent,eta_measured_flow_percent,note
+1,4,38.4,0.30,18.0,6.3,0.8,3.4,First run
+2,5,46.9,0.30,6.00,23.0,3.0,12.6,Before bearing cleaning
+3,5,46.9,0.30,3.76,36.7,4.8,20.0,Bearings cleaned and oiled (best)
+4,6,55.4,0.30,5.20,31.4,4.1,17.1,Bearings cleaned and oiled
