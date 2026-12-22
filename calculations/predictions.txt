@@ -1,0 +1,39 @@
+AD20P-1230C: 4.0 L/min open, 3.0 m max head, 3.6 W | nozzle 5 cm above water | hose 0.4 m x 10 mm ID | h = 0.8 m
+
+Nozzle sweep (spec pump, typical build, v8 wheel; the test nozzles measure this for real):
+   2.0 mm: Q 1.14 L/min  v 6.06 m/s  P_in 0.350 W  -> P_out 0.156 W  m   64 g
+   2.2 mm: Q 1.38 L/min  v 5.78 m/s  P_in 0.384 W  -> P_out 0.175 W  m   75 g
+   2.5 mm: Q 1.62 L/min  v 5.48 m/s  P_in 0.405 W  -> P_out 0.187 W  m   84 g
+   2.8 mm: Q 1.84 L/min  v 5.18 m/s  P_in 0.412 W  -> P_out 0.192 W  m   91 g
+   3.0 mm: Q 2.06 L/min  v 4.86 m/s  P_in 0.406 W  -> P_out 0.190 W  m   96 g
+   3.2 mm: Q 2.26 L/min  v 4.55 m/s  P_in 0.391 W  -> P_out 0.184 W  m   99 g
+   3.5 mm: Q 2.45 L/min  v 4.24 m/s  P_in 0.367 W  -> P_out 0.173 W  m  100 g
+   3.8 mm: Q 2.61 L/min  v 3.95 m/s  P_in 0.339 W  -> P_out 0.159 W  m   99 g
+   4.0 mm: Q 2.76 L/min  v 3.66 m/s  P_in 0.308 W  -> P_out 0.145 W  m   97 g
+
+ pump   build     Q      v_jet head  P_in  |  eta   P_out  | best m   t(h)   n     rpm  u/v  | eta_sys
+spec   best      2.06   4.86   post   0.406 | 58.8%  0.239 |  115 g   3.8 s  20.4   325  0.48 | 6.64%
+spec   typical   2.06   4.86   post   0.406 | 46.9%  0.190 |   96 g   4.0 s  20.4   307  0.45 | 5.29%
+spec   poor      2.06   4.86   post   0.406 | 29.3%  0.119 |   64 g   4.2 s  20.4   290  0.42 | 3.31%
+label  best      2.39   5.63   post   0.631 | 59.2%  0.373 |  155 g   3.3 s  20.4   376  0.48 | 10.37%
+label  typical   2.39   5.63   post   0.631 | 48.1%  0.303 |  126 g   3.3 s  20.4   376  0.48 | 8.42%
+label  poor      2.39   5.63   post   0.631 | 31.6%  0.199 |   92 g   3.6 s  20.4   336  0.43 | 5.54%
+weak   best      1.79   4.21   post   0.265 | 58.2%  0.154 |   85 g   4.3 s  20.4   281  0.47 | 4.28%
+weak   typical   1.79   4.21   post   0.265 | 45.3%  0.120 |   70 g   4.6 s  20.4   266  0.45 | 3.33%
+weak   poor      1.79   4.21   post   0.265 | 26.5%  0.070 |   46 g   5.2 s  20.4   237  0.40 | 1.95%
+
+Band over pumps x builds: eta 26-59 %, P_out 0.070-0.373 W (typical, spec pump: 47 %, 0.190 W)
+
+Where the jet power goes (spec pump, typical build, best load):
+  leaving speed and cup friction (capture model)                   42.3 mW   10.4 %
+  aim and spill at the cup edges                                   38.6 mW    9.5 %
+  splash: spent water hitting the next cup, the disc and the wall   46.3 mW   11.4 %
+  rough printed bowls (friction above the model's k = 0.9)         30.9 mW    7.6 %
+  windage and water film drag on the wheel                         19.3 mW    4.7 %
+  jet spreading and notch losses                                   19.3 mW    4.7 %
+  bearing friction                                                 19.3 mW    4.8 %
+  lifting the load (P_out)                                        190.4 mW   46.9 %
+  Whole chain: 3.6 W electric -> 0.406 W jet (pump, hose, lift) -> 0.190 W lifting. All losses end as heat in the tank (about 0.29 K per hour for 10 L)
+
+Hose (3 mm nozzle): 6 mm ID -> P_in 0.349 W   8 mm ID -> P_in 0.396 W   10 mm ID -> P_in 0.406 W   13 mm ID -> P_in 0.408 W   
+Calibration (T4/T8): the typical build stalls at 186 g; calibrate_q(0.186 kg) -> q = 0.576; spin-down from 120 rpm stops in 6.6 s at 0.6 mN m

@@ -1,0 +1,42 @@
+spec  best   : Q 2.06 L/min  v 4.86 m/s  P_in 0.406 W | m 115 g  t 3.83 s over 0.8 m  n 20.4  319 rpm | P_A 0.2347 W  P_B 0.2347 W  eta 57.7%  eta_sys 6.52%  (run-up 4.8 s, 96% speed; energy closes to 0.000 %)
+spec  typical: Q 2.06 L/min  v 4.86 m/s  P_in 0.406 W | m 96 g  t 4.07 s over 0.8 m  n 20.4  300 rpm | P_A 0.1859 W  P_B 0.1859 W  eta 45.8%  eta_sys 5.17%  (run-up 5.2 s, 95% speed; energy closes to 0.000 %)
+spec  poor   : Q 2.06 L/min  v 4.86 m/s  P_in 0.406 W | m 64 g  t 4.39 s over 0.8 m  n 20.4  278 rpm | P_A 0.1144 W  P_B 0.1144 W  eta 28.1%  eta_sys 3.18%  (run-up 5.9 s, 93% speed; energy closes to 0.000 %)
+label best   : Q 2.39 L/min  v 5.63 m/s  P_in 0.631 W | m 155 g  t 3.31 s over 0.8 m  n 20.4  369 rpm | P_A 0.3666 W  P_B 0.3666 W  eta 58.1%  eta_sys 10.18%  (run-up 4.1 s, 96% speed; energy closes to 0.000 %)
+label typical: Q 2.39 L/min  v 5.63 m/s  P_in 0.631 W | m 126 g  t 3.34 s over 0.8 m  n 20.4  365 rpm | P_A 0.2950 W  P_B 0.2950 W  eta 46.8%  eta_sys 8.19%  (run-up 4.3 s, 94% speed; energy closes to 0.000 %)
+label poor   : Q 2.39 L/min  v 5.63 m/s  P_in 0.631 W | m 92 g  t 3.79 s over 0.8 m  n 20.4  322 rpm | P_A 0.1912 W  P_B 0.1912 W  eta 30.3%  eta_sys 5.31%  (run-up 5.1 s, 93% speed; energy closes to 0.000 %)
+weak  best   : Q 1.79 L/min  v 4.21 m/s  P_in 0.265 W | m 85 g  t 4.43 s over 0.8 m  n 20.4  276 rpm | P_A 0.1514 W  P_B 0.1514 W  eta 57.2%  eta_sys 4.21%  (run-up 5.5 s, 96% speed; energy closes to 0.000 %)
+weak  typical: Q 1.79 L/min  v 4.21 m/s  P_in 0.265 W | m 70 g  t 4.70 s over 0.8 m  n 20.4  260 rpm | P_A 0.1170 W  P_B 0.1170 W  eta 44.2%  eta_sys 3.25%  (run-up 6.0 s, 95% speed; energy closes to 0.000 %)
+weak  poor   : Q 1.79 L/min  v 4.21 m/s  P_in 0.265 W | m 46 g  t 5.35 s over 0.8 m  n 20.4  228 rpm | P_A 0.0676 W  P_B 0.0676 W  eta 25.5%  eta_sys 1.88%  (run-up 7.1 s, 93% speed; energy closes to 0.000 %)
+
+Run-up needed (spec pump, typical build, best load):
+  run-up 20 cm: t 4.45 s  P_out 0.1703 W  (74% speed at start line)
+  run-up 30 cm: t 4.30 s  P_out 0.1759 W  (82% speed at start line)
+  run-up 40 cm: t 4.21 s  P_out 0.1798 W  (87% speed at start line)
+  run-up 50 cm: t 4.15 s  P_out 0.1825 W  (91% speed at start line)
+  run-up 60 cm: t 4.10 s  P_out 0.1845 W  (93% speed at start line)
+  run-up 70 cm: t 4.07 s  P_out 0.1859 W  (95% speed at start line)
+  run-up 80 cm: t 4.05 s  P_out 0.1870 W  (96% speed at start line)
+  run-up 90 cm: t 4.03 s  P_out 0.1878 W  (97% speed at start line)
+
+Load sweep (spec pump, typical build) - test T6 does this for real:
+    10 g: t =  2.44 s   P_out = 0.0321 W   eta = 7.9%
+    20 g: t =  2.55 s   P_out = 0.0615 W   eta = 15.1%
+    30 g: t =  2.66 s   P_out = 0.0885 W   eta = 21.8%
+    40 g: t =  2.77 s   P_out = 0.1133 W   eta = 27.9%
+    50 g: t =  2.89 s   P_out = 0.1356 W   eta = 33.4%
+    60 g: t =  3.04 s   P_out = 0.1548 W   eta = 38.1%
+    70 g: t =  3.24 s   P_out = 0.1694 W   eta = 41.7%
+    80 g: t =  3.50 s   P_out = 0.1793 W   eta = 44.1%
+    90 g: t =  3.82 s   P_out = 0.1848 W   eta = 45.5%
+   100 g: t =  4.22 s   P_out = 0.1858 W   eta = 45.7%
+   110 g: t =  4.73 s   P_out = 0.1825 W   eta = 44.9%
+   120 g: t =  5.39 s   P_out = 0.1748 W   eta = 43.0%
+   130 g: t =  6.27 s   P_out = 0.1627 W   eta = 40.0%
+   140 g: t =  7.51 s   P_out = 0.1462 W   eta = 36.0%
+   150 g: t =  9.37 s   P_out = 0.1256 W   eta = 30.9%
+   160 g: t = 12.43 s   P_out = 0.1010 W   eta = 24.9%
+   170 g: t = 18.33 s   P_out = 0.0728 W   eta = 17.9%
+   180 g: t = 34.86 s   P_out = 0.0405 W   eta = 10.0%
+   190 g: stalls
+   200 g: stalls
+   210 g: stalls

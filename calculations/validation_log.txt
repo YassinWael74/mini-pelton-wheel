@@ -1,0 +1,145 @@
+OK {"part": "aim_gauge.stl", "watertight": true, "nonmanifold": 0, "bodies": 1, "size": [32.0, 32.0, 10.0], "fits_bed": true, "overhang_pct": 0.27, "overhang_mm2": 7.8, "overhang_free_mm2": 0.0}
+OK {"part": "nozzle_post.stl", "watertight": true, "nonmanifold": 0, "bodies": 1, "size": [54.5, 33.5, 90.5], "fits_bed": true, "overhang_pct": 3.15, "overhang_mm2": 330.4, "overhang_free_mm2": 75.8}
+OK {"part": "pelton_cup.stl", "watertight": true, "nonmanifold": 0, "bodies": 1, "size": [28.8, 16.3, 7.0], "fits_bed": true, "overhang_pct": 0.51, "overhang_mm2": 7.8, "overhang_free_mm2": 0.0}
+OK {"part": "platform.stl", "watertight": true, "nonmanifold": 0, "bodies": 1, "size": [157.0, 109.0, 131.0], "fits_bed": true, "overhang_pct": 0.01, "overhang_mm2": 3.3, "overhang_free_mm2": 3.3}
+OK {"part": "post_clip.stl", "watertight": true, "nonmanifold": 0, "bodies": 1, "size": [22.7, 22.0, 2.0], "fits_bed": true, "overhang_pct": 0.0, "overhang_mm2": 0.0, "overhang_free_mm2": 0.0}
+OK {"part": "spool.stl", "watertight": true, "nonmanifold": 0, "bodies": 1, "size": [18.0, 18.0, 44.3], "fits_bed": true, "overhang_pct": 0.29, "overhang_mm2": 10.1, "overhang_free_mm2": 0.0}
+OK {"part": "test_nozzle_2p5mm.stl", "watertight": true, "nonmanifold": 0, "bodies": 1, "size": [14.0, 14.0, 35.9], "fits_bed": true, "overhang_pct": 4.82, "overhang_mm2": 105.5, "overhang_free_mm2": 59.5}
+OK {"part": "test_nozzle_3p0mm.stl", "watertight": true, "nonmanifold": 0, "bodies": 1, "size": [14.0, 14.0, 35.2], "fits_bed": true, "overhang_pct": 5.71, "overhang_mm2": 126.7, "overhang_free_mm2": 59.5}
+OK {"part": "test_nozzle_3p5mm.stl", "watertight": true, "nonmanifold": 0, "bodies": 1, "size": [14.0, 14.0, 34.6], "fits_bed": true, "overhang_pct": 6.57, "overhang_mm2": 147.8, "overhang_free_mm2": 59.5}
+OK {"part": "test_nozzle_4p0mm.stl", "watertight": true, "nonmanifold": 0, "bodies": 1, "size": [14.0, 14.0, 34.0], "fits_bed": true, "overhang_pct": 7.41, "overhang_mm2": 169.0, "overhang_free_mm2": 59.5}
+OK {"part": "wheel_disc.stl", "watertight": true, "nonmanifold": 0, "bodies": 1, "size": [120.0, 120.0, 27.2], "fits_bed": true, "overhang_pct": 0.03, "overhang_mm2": 10.1, "overhang_free_mm2": 0.0}
+{
+ "overlap_disc_m3_hub_mm3": "8.906 (intended: M3 screw cuts its thread in the 2.6 mm pilot)",
+ "overlap_spool_m3_spool_mm3": "8.906 (intended: M3 screw cuts its thread in the 2.6 mm pilot)",
+ "overlap_rod_bearing_1_mm3": "0.449 (intended: bearing bore sits on the rod (tessellation contact))",
+ "overlap_rod_bearing_2_mm3": "0.449 (intended: bearing bore sits on the rod (tessellation contact))",
+ "overlap_post_post_clip_mm3": "6.003 (intended: post clip grips its groove)",
+ "unintended_overlaps": [],
+ "sweep_hits_platform": 0,
+ "sweep_clearance_platform_mm": 2.22,
+ "sweep_hits_post": 0,
+ "sweep_clearance_post_mm": 4.85,
+ "sweep_hits_post_clip": 0,
+ "sweep_clearance_post_clip_mm": 10.73,
+ "cup_side_to_splash_wall_mm": 13.15,
+ "cup_tip_radius_mm": 78.8,
+ "nozzle_exit_xy_mm": [
+  -52.0,
+  -67.5
+ ],
+ "nozzle_tip_body_to_cup_tip_circle_mm": 2.66,
+ "nozzle_exit_to_cups_along_jet_mm": 11.3,
+ "jet_2.5mm_5.48m_s_error_over_cups_mm (T1 limit 1.5)": 0.37,
+ "jet_3.0mm_4.86m_s_error_over_cups_mm (T1 limit 1.5)": 0.4,
+ "jet_3.5mm_4.24m_s_error_over_cups_mm (T1 limit 1.5)": 0.68,
+ "jet_4.0mm_3.66m_s_error_over_cups_mm (T1 limit 1.5)": 1.08,
+ "post_rotation_play_deg (lug pin)": 0.14,
+ "jet_sideways_error_at_cups_mm (worst; aim gauge checks +-0.3, tape on the pin adjusts)": 0.23,
+ "post_tilt_in_guide_deg (worst)": 0.61,
+ "jet_height_error_at_cups_mm (worst; T1 limit 1.5)": 0.99,
+ "spool_straight_core_mm": 25.8,
+ "spool_turns_needed (h + run-up + 5 cm)": 39.5,
+ "spool_width_needed_0.5mm_string_mm": 19.7,
+ "spool_single_layer_ok": true,
+ "spool_core_wall_over_rod_mm": 1.92,
+ "rod_length_needed_mm (disc front face to 2 mm past bearing 2)": 87.7,
+ "hub_to_wall_slot_mm": 2.5,
+ "string_x_in_slot (ccw wheel: x = +6.25)": true,
+ "bearing_seat_mouth_mm": 20.77,
+ "bearing_seat_wrap_deg": 220.0,
+ "bearing_seat_snap_strain_pct": 1.37,
+ "post_clip_strain_pct": 0.72,
+ "PETG_yield_strain_pct": "~2.5",
+ "strength": {
+  "jet_force_on_one_cup_N (stalled, label pump)": 0.448,
+  "runaway_rpm (+20 %)": 766,
+  "cup_mass_g": 2.46,
+  "centrifugal_force_per_cup_N": 1.119,
+  "pin_shear_MPa (1.75 mm filament, double shear)": 0.326,
+  "pin_safety_factor (20 MPa)": 61,
+  "tab_bending_MPa (10 N push on a cup tip, at the disc rim)": 4.6,
+  "tab_safety_factor (stress runs along the lines: 30 MPa)": 6.5,
+  "tab_safety_factor_in_operation": 42,
+  "disc_tear_out_MPa (4 mm ligament, 3.2 mm disc)": 0.061,
+  "nozzle_leg_bending_MPa (10 N push at the tip; also braced by the fin)": 1.41,
+  "nozzle_leg_safety_factor (along the lines)": 21.2,
+  "post_bending_MPa (10 N push at the nozzle, across layers)": 1.61,
+  "post_safety_factor (across layers: 10 MPa)": 6.2,
+  "lug_pin_force_N (10 N sideways push at the tip)": 23.0,
+  "lug_pin_bending_MPa (across layers)": 3.14,
+  "lug_pin_safety_factor (10 MPa)": 3.2,
+  "barb_bending_MPa (10 N sideways hose pull, across layers)": 1.43,
+  "barb_safety_factor (10 MPa)": 7.0,
+  "rod_bending_MPa (10 N axial push on a cup tip)": 15.7,
+  "rod_safety_factor (stainless, 205 MPa yield)": 13.1,
+  "rod_bending_MPa (10 N radial push on a cup tip)": 5.8,
+  "bearing_seat_reaction_N (10 N axial push)": 15.3,
+  "hub_root_bending_MPa (10 N axial push, across layers)": 1.44,
+  "hub_safety_factor (10 MPa)": 7.0,
+  "stall_torque_mNm (label pump)": 28.7,
+  "M3_lock_screw_torque_capacity_mNm (snug, 100 N)": 160,
+  "lock_screw_safety_factor": 5.6,
+  "jet_reaction_N": 0.224
+ },
+ "wall_thickness": {
+  "aim_gauge": {
+   "thinnest_1pct_mm": 2.22,
+   "share_under_1p6mm": 0.0,
+   "share_under_1p9mm": 0.0
+  },
+  "nozzle_post": {
+   "thinnest_1pct_mm": 1.67,
+   "share_under_1p6mm": 0.001,
+   "share_under_1p9mm": 0.042
+  },
+  "pelton_cup": {
+   "thinnest_1pct_mm": 1.84,
+   "share_under_1p6mm": 0.005,
+   "share_under_1p9mm": 0.012
+  },
+  "platform": {
+   "thinnest_1pct_mm": 2.4,
+   "share_under_1p6mm": 0.0,
+   "share_under_1p9mm": 0.0
+  },
+  "post_clip": {
+   "thinnest_1pct_mm": 1.6,
+   "share_under_1p6mm": 0.01,
+   "share_under_1p9mm": 0.016
+  },
+  "spool": {
+   "thinnest_1pct_mm": 1.17,
+   "share_under_1p6mm": 0.031,
+   "share_under_1p9mm": 0.042
+  },
+  "test_nozzle_2p5mm": {
+   "thinnest_1pct_mm": 1.61,
+   "share_under_1p6mm": 0.004,
+   "share_under_1p9mm": 0.232
+  },
+  "test_nozzle_3p0mm": {
+   "thinnest_1pct_mm": 1.61,
+   "share_under_1p6mm": 0.004,
+   "share_under_1p9mm": 0.238
+  },
+  "test_nozzle_3p5mm": {
+   "thinnest_1pct_mm": 1.61,
+   "share_under_1p6mm": 0.005,
+   "share_under_1p9mm": 0.259
+  },
+  "test_nozzle_4p0mm": {
+   "thinnest_1pct_mm": 1.61,
+   "share_under_1p6mm": 0.006,
+   "share_under_1p9mm": 0.272
+  },
+  "wheel_disc": {
+   "thinnest_1pct_mm": 2.4,
+   "share_under_1p6mm": 0.002,
+   "share_under_1p9mm": 0.002
+  }
+ },
+ "design_flow_L_min": 2.06,
+ "post_loss_m": 0.0216,
+ "bend_R_over_d": 1.5
+}

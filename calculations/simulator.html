@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pelton Rig Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm engineering-lab instrument, precise and legible.
+   IDEA: the TA's test rig on the bench, with a lab notebook beside it.
+   PICTURE: the whole rig running live: tank, pump, jet, 20-cup wheel, bottom jet, spool, load climbing between two lines.
+   COLOUR and TYPE: white bench, water blue dominant, wood support, safety-orange for measurements; Barlow + Barlow Condensed figures.
+   LAYOUT: rig canvas large with the stopwatch panel beside it; controls under it; run log, power-vs-load chart, then Equations 1-8 filled in. */
+:root{color-scheme:light;--bg:#ffffff;--panel:#f3f6f9;--ink:#0f1b2a;--mute:#5b6b7c;--line:#d9e1e8;--water:#1f78c8;--waterlt:#cfe4f7;--wood:#c8955a;--acc:#ff5a1f;--cd:#d7dde3;--cup:#7fb4e8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1520;--panel:#122131;--ink:#e8eef5;--mute:#9fb0c2;--line:#24384c;--water:#3b96e6;--waterlt:#173a5c;--wood:#a8784a;--cd:#5c6c7c;--cup:#4f8fd0}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1520;--panel:#122131;--ink:#e8eef5;--mute:#9fb0c2;--line:#24384c;--water:#3b96e6;--waterlt:#173a5c;--wood:#a8784a;--cd:#5c6c7c;--cup:#4f8fd0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px);max-width:1280px;margin:0 auto}
+h1{font:600 clamp(28px,3.4vw,42px)/1.05 "Barlow Condensed",Barlow,sans-serif;margin:0 0 6px;text-wrap:balance}
+h2{font:600 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+.fig{position:relative;aspect-ratio:5/3;background:var(--panel);border-radius:14px;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.side{background:var(--panel);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.watch{font:600 clamp(48px,6vw,64px)/1 "Barlow Condensed",sans-serif;color:var(--acc);font-variant-numeric:tabular-nums}
+.status{font-weight:600}.status.bad{color:#d33}.status.ok{color:#1a9a55}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-variant-numeric:tabular-nums}
+.kv span:nth-child(odd){color:var(--mute)}.kv b{font-weight:600;white-space:nowrap;text-align:right}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button.go{background:var(--water);border-color:var(--water);color:#fff;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 22px;margin-top:18px}
+.ctrls label{display:flex;flex-direction:column;gap:4px;font-weight:500}
+.ctrls output{color:var(--water);font-weight:600}
+.ctrls small{color:var(--mute);font-weight:400}
+input[type=range]{accent-color:var(--water);min-height:32px}
+select,input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px}
+.custom{display:none;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}.custom.on{display:grid}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--mute);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+.empty{color:var(--mute);padding:14px 0}
+.chart{position:relative;height:300px}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.eq{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.eq div{background:var(--panel);border-radius:12px;padding:12px 14px}
+.eq b{display:block;font:600 18px/1.2 "Barlow Condensed",sans-serif;margin-bottom:4px}
+.eq code{font:15px/1.5 Barlow,sans-serif;overflow-wrap:anywhere}
+.note{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.watch{transition:none}}
+</style>
+</head>
+<body>
+<section class="band">
+  <h1>Mini Pelton turbine: the whole experiment, live</h1>
+  <p class="sub">v8 rig: brushless 12 V pump on the tank bottom → 10 mm hose → one-piece nozzle post → 3 mm jet under the wheel → 20-cup printed Pelton wheel on an 8 mm steel shaft → spool r = 6 mm → load lifted from the start line to the finish line. Press <b>Run</b>, watch the stopwatch, and the run is logged with Equations 1–8 worked out.</p>
+  <div class="top">
+    <div class="fig" id="fig"><canvas id="cv" aria-label="Animated test rig"></canvas></div>
+    <aside class="side" aria-live="polite">
+      <div class="watch" id="watch">0.00 s</div>
+      <div class="status" id="status">Ready: press Run</div>
+      <div class="kv" id="live"></div>
+      <div class="btns"><button class="go" id="run">Run</button><button id="reset">Reset</button><button id="best">Best load</button></div>
+    </aside>
+  </div>
+  <div class="ctrls">
+    <label>Nozzle diameter <output id="o_d"></output><input type="range" id="d" min="1.5" max="6" step="0.1" value="3"><small id="d_hint"></small></label>
+    <label>Load m (cup + sand) <output id="o_m"></output><input type="range" id="m" min="5" max="200" step="1" value="96"></label>
+    <label>Lift height h <output id="o_h"></output><input type="range" id="h" min="0.5" max="1.0" step="0.05" value="0.8"></label>
+    <label>Nozzle above water <output id="o_lift"></output><input type="range" id="lift" min="0.03" max="0.6" step="0.002" value="0.046"></label>
+    <label>Pump<select id="pump"><option value="0" selected>Brushless AD20P-1230C: 240 L/h, 3 m, 3.6 W</option><option value="1">R385 diaphragm: 120 L/h, 3 m, 7.2 W</option><option value="2">Custom…</option></select>
+      <div class="custom" id="custom"><input type="number" id="cq" value="240" aria-label="Max flow L/h"><input type="number" id="ch" value="3" step="0.1" aria-label="Max head m"><input type="number" id="cp" value="3.6" step="0.1" aria-label="Power W"></div>
+      <small>Custom: max flow L/h · max head m · watts from the label</small></label>
+    <label>Hose<select id="hose"><option value="0.010,0.4" selected>10 mm hose, 0.4 m</option><option value="0.013,0.4">13 mm hose, 0.4 m</option><option value="0.008,0.4">8 mm inside, 0.4 m</option><option value="0.006,0.4">6 mm inside, 0.4 m</option><option value="0.010,0.7">10 mm hose, 0.7 m</option></select></label>
+    <label>Pump curve<select id="curve"><option value="linear" selected>Straight line (cautious)</option><option value="label">Flat-topped label curve (optimistic, up to ~60% more)</option></select></label>
+    <label>Build quality<select id="q"><option value="0.672,0.0002">Best: bowls smoothed, jet aimed with the gauge, bearings degreased</option><option value="0.576,0.0006" selected>Typical: as printed, aimed by eye</option><option value="0.432,0.0012">Poor: rough cups, jet off-centre, greasy bearings</option><option value="cal" id="calopt" disabled>Calibrated: from your tests (below)</option></select></label>
+    <label>Playback<select id="speed"><option value="1" selected>Real time</option><option value="0.5">Slow motion ½×</option><option value="0.25">Slow motion ¼×</option><option value="0.1">Slow motion 1/10×</option></select></label>
+  </div>
+  <p class="note">AD20P-1230C label shown. The label gives only max flow and max head, so the straight-line curve is the cautious estimate and the flat-topped one the optimistic; weigh the water you collect to get your real Q and enter it in the calibration below. Physics: pump line, hose and fitting losses (including the 6.4 mm pump outlet opening into the hose) and the nozzle post (barb, diffuser, R12 bend) set the jet; the jet runs horizontally under the wheel and meets the cups at full speed; a 20-cup jet-capture model (efficiency vs. cup speed, tables for 2–4 mm jets) sets the torque; the build quality sets the losses the model leaves out (real factor q 0.43–0.67, including 4 % for the small cups) and the bearing friction (0.2–1.2 mN·m). Both are assumptions until you calibrate them below. Wheel inertia 3.17×10⁻⁴ kg·m² (from the CAD, with the steel shaft). Defaults are the v8 rig: brushless pump on the tank bottom, 0.4 m of 10 mm hose, 3 mm nozzle 4.6 cm above the water, load starting 70 cm below the start line, h = 0.8 m.</p>
+</section>
+<section class="band two">
+  <div><h2>Run log</h2><div class="scroll"><table id="log"><thead><tr><th>#</th><th>d mm</th><th>m g</th><th>t s</th><th>n</th><th>P_A W</th><th>P_B W</th><th>η %</th><th>η_sys %</th></tr></thead><tbody></tbody></table></div>
+    <div class="empty" id="logEmpty">No runs yet: each finished lift is added here.</div>
+    <div class="btns" style="margin-top:10px"><button id="copy">Copy log (CSV)</button><button id="clear">Clear log</button></div></div>
+  <div><h2>Output power vs load</h2><div class="chart" id="chart"><svg id="svg"></svg></div>
+    <p class="note">Line: steady-state prediction for the current settings. Dots: your runs (they include the start-up from 70 cm below the start line). The peak is the best load and the turbine's best efficiency.</p></div>
+</section>
+<section class="band">
+  <h2>Calibrate with your measurements</h2>
+  <p class="note">The model's real factor q and bearing friction are guesses until you measure them. Do the tests, type in what you got, and the simulator switches to your numbers (Build quality → Calibrated).</p>
+  <div class="ctrls cal">
+    <label>T2 · Flow Q (L/min)<input type="number" id="c_q" step="0.01" placeholder="e.g. 3.15"><small>Divert the jet into a container for a timed 40 s or more and weigh ≥ 2 kg of water, three times. Q = mass / (1000 × t) × 60.</small></label>
+    <label>T3 · Bore d (mm)<input type="number" id="c_d" step="0.05" value="3.0"><small>The drill you opened the orifice with (or the largest drill shank that slides in).</small></label>
+    <label>T4 · Stall load (g)<input type="number" id="c_m" step="1" placeholder="e.g. 125"><small>Add sand until the wheel just stops; average a few cup positions.</small></label>
+    <label>T8 · Spin-down: start rpm<input type="number" id="c_rpm" step="1" value="120"><small>Jet off, string off. Spin the wheel, film it, read the speed from the video.</small></label>
+    <label>T8 · Time to stop (s)<input type="number" id="c_ts" step="0.1" placeholder="e.g. 11"><small>From that speed to standstill (frame count ÷ fps).</small></label>
+    <label>Pump power V×I (W, optional)<input type="number" id="c_pw" step="0.01" placeholder="label: 3.6"><small>Multimeter on the 12 V lead while it pumps; used in Eq. 8.</small></label>
+  </div>
+  <div class="btns" style="margin-top:10px"><button class="go" id="c_go">Use my measurements</button><button id="c_off">Back to the presets</button></div>
+  <div class="eq" id="c_out" style="margin-top:10px"></div>
+</section>
+<section class="band">
+  <h2>Equations 1–8 for the last run</h2>
+  <div class="eq" id="eqs"></div>
+</section>
+<script>
+{
+const RHO=1000,G=9.81,CD=0.95,RP=0.068,R=0.00625,IW=3.1681e-04,PRE=0.70,OUT_D=0.0064;let CAL=null;let TF=0.0006,HOSE_L=0.7,HOSE_D=0.010,CURVE="linear",GMAX=140;
+// v8 nozzle post: 6.8 mm barb (sharp entry) -> 4.5-degree diffuser to 8 mm -> R12 bend -> 22 mm of 8 mm leg (same as predict.py riser_loss)
+const vel=(Q,d)=>Q/(Math.PI*d*d/4),riserLoss=Q=>((0.23+0.04*8/6.8+0.2*(1-(6.8/8)**2)**2)*vel(Q,0.0068)**2+(0.25+0.035*22/8)*vel(Q,0.008)**2)/(2*G);
+const PUMPS=[[240,3,3.6],[120,3,7.2]];
+// capture efficiency vs u/v (step 0.025) for 2, 2.5, 3, 3.5, 4 mm jets on the v8 wheel (eta_tables.json); other sizes are clamped
+const ETAD=[2,2.5,3,3.5,4],ETAS=[[0.0,0.09161,0.17813,0.25959,0.33601,0.40744,0.47391,0.53546,0.59213,0.64395,0.69096,0.7332,0.77069,0.80345,0.83151,0.85485,0.87344,0.88722,0.89608,0.89982,0.89812,0.89046,0.87595,0.85254,0.80342,0.72574,0.64017,0.55685,0.47622,0.39892,0.32534,0.25839,0.19774,0.14482,0.10061,0.06504,0.038,0.01895,0.00715,0.00145,2e-05],[0.0,0.09161,0.17813,0.25959,0.33601,0.40744,0.47391,0.53546,0.59212,0.64394,0.69096,0.73319,0.77068,0.80344,0.83149,0.85482,0.87341,0.88718,0.89602,0.89974,0.89801,0.89031,0.87573,0.85036,0.80022,0.7242,0.64014,0.5569,0.47668,0.39847,0.32571,0.25827,0.1978,0.14493,0.10071,0.06521,0.03817,0.01919,0.00722,0.00151,3e-05],[0.0,0.09161,0.17813,0.25958,0.336,0.40743,0.47389,0.53544,0.5921,0.64391,0.69091,0.73314,0.77061,0.80336,0.8314,0.85472,0.87328,0.88704,0.89586,0.89955,0.8978,0.89005,0.87543,0.84847,0.79818,0.72467,0.64013,0.55645,0.4763,0.39907,0.3257,0.25861,0.19808,0.14506,0.10093,0.06529,0.03833,0.0193,0.00741,0.00164,7e-05],[0.0,0.09161,0.17813,0.25958,0.336,0.40742,0.47388,0.53541,0.59207,0.64387,0.69086,0.73307,0.77054,0.80327,0.83129,0.85459,0.87314,0.88687,0.89567,0.89933,0.89754,0.88976,0.87507,0.84592,0.79532,0.72371,0.64007,0.55732,0.47704,0.39909,0.3261,0.25901,0.19825,0.14526,0.10108,0.06557,0.03852,0.01952,0.00755,0.00176,0.00012],[0.0,0.09161,0.17813,0.25958,0.336,0.40742,0.47388,0.53542,0.59207,0.64388,0.69087,0.73308,0.77054,0.80327,0.83129,0.85458,0.87311,0.88682,0.8956,0.89923,0.89738,0.88951,0.87369,0.84236,0.79196,0.72258,0.63914,0.55596,0.47594,0.39882,0.32582,0.25863,0.19819,0.14542,0.10122,0.0658,0.03881,0.01965,0.00772,0.00191,0.00015]];
+function etaRow(d){const dm=Math.min(4,Math.max(2,d*1000));let i=0;while(i<3&&dm>ETAD[i+1])i++;const f=(dm-ETAD[i])/(ETAD[i+1]-ETAD[i]);return ETAS[i].map((e,j)=>e*(1-f)+ETAS[i+1][j]*f)}
+let ETA=etaRow(0.003);
+const $=id=>document.getElementById(id);
+const S={};let st=null,log=[],last=null;
+try{log=JSON.parse(localStorage.getItem('peltonLogV8')||'[]')}catch(e){log=[]}
+function pump(){const v=+$('pump').value;return v<2?PUMPS[v]:[+$('cq').value||240,+$('ch').value||3,+$('cp').value||3.6]}
+function headAt(Q,p){const qm=p[0]/3.6e6,vh=Q/(Math.PI*HOSE_D**2/4),Re=Math.max(vh*HOSE_D/1e-6,1),fr=Re<2300?64/Re:0.316*Re**-0.25;return p[1]*(CURVE==='label'?1-(Q/qm)**2:1-Q/qm)-S.lift-(fr*HOSE_L/HOSE_D+1.5)*vh*vh/(2*G)-(HOSE_D>OUT_D?(1-(OUT_D/HOSE_D)**2)**2:0)*vel(Q,OUT_D)**2/(2*G)-riserLoss(Q)}
+function opPoint(d,p){const A=Math.PI*d*d/4;let lo=0,hi=p[0]/3.6e6;for(let i=0;i<70;i++){const Q=(lo+hi)/2,H=headAt(Q,p);if(H>0&&CD*A*Math.sqrt(2*G*H)>Q)lo=Q;else hi=Q}const Q=(lo+hi)/2;return jetOf(Q,d)}
+// v8: the jet runs horizontally under the wheel and drops < 1 mm before the cups, so it meets them at full speed
+function jetOf(Q,d){const A=Math.PI*d*d/4,v=Q/A;return{Q,A,v,vw:v,Pin:0.5*RHO*Q*v*v}}
+function etaL(l){if(l<=0)return 0;const x=l/0.025;if(x>=40)return 0;const i=Math.floor(x),f=x-i;return ETA[i]*(1-f)+ETA[i+1]*f}
+function torque(w){const j=S.jet;if(j.vw<=0)return 0;const l=Math.max(w*RP/j.vw,0);const r=l<0.025?ETA[1]/0.025:etaL(l)/l;return S.q*r*0.5*RHO*j.Q*j.vw*RP}
+function steadyW(m){const need=m*G*R+TF;if(torque(0)<=need)return 0;let lo=0,hi=S.jet.vw/RP;for(let i=0;i<60;i++){const w=(lo+hi)/2;if(torque(w)>need)lo=w;else hi=w}return(lo+hi)/2}
+function stallG(){return Math.max(0,(torque(0)-TF)/(G*R)*1000)}
+function gStep(){return GMAX<=150?1:GMAX<=600?5:10}
+function bestLoad(){let b=[0,0];const s=gStep();for(let g=s;g<=GMAX;g+=s){const p=(g/1000)*G*R*steadyW(g/1000);if(p>b[1])b=[g,p]}return b[0]}
+function read(){S.d=+$('d').value/1000;S.h=+$('h').value;S.lift=+$('lift').value;{const cal=$('q').value==='cal'&&CAL;const qq=cal?[CAL.q,CAL.tf]:$('q').value.split(',');S.q=+qq[0];TF=+qq[1];if(cal&&CAL.d)S.d=CAL.d;const hh=$('hose').value.split(',');HOSE_D=+hh[0];HOSE_L=+hh[1];CURVE=$('curve').value}S.speed=+$('speed').value;S.p=pump();if($('q').value==='cal'&&CAL&&CAL.pw)S.p=[S.p[0],S.p[1],CAL.pw];S.jet=($('q').value==='cal'&&CAL&&CAL.Q)?jetOf(CAL.Q,S.d):opPoint(S.d,S.p);ETA=etaRow(S.d);
+  GMAX=Math.max(20,Math.ceil(stallG()*1.08/(stallG()>300?50:10))*(stallG()>300?50:10));const ms=$('m');ms.max=GMAX;ms.step=gStep();S.m=+ms.value/1000;
+  $('o_d').textContent=(S.d*1000).toFixed(1)+' mm';$('o_m').textContent=Math.round(S.m*1000)+' g';$('o_h').textContent=S.h.toFixed(2)+' m';$('o_lift').textContent=(S.lift*100).toFixed(1)+' cm';
+  let best=[0,0];for(let d=1;d<=10.001;d+=0.1){const o=opPoint(d/1000,S.p);if(o.Pin>best[1])best=[d,o.Pin]}
+  $('d_hint').textContent='Most jet power at '+best[0].toFixed(1)+' mm for this pump'+((S.d<0.002||S.d>0.004)?' · the capture model covers 2–4 mm jets (clamped outside)':'');
+  $('custom').classList.toggle('on',$('pump').value==='2');S.bestM=bestLoad();drawChart();if(!st||st.phase==='idle')showLive(0);eqs()}
+function reset(){st={phase:'idle',t:0,w:0,th:0,y:-PRE,t0:null,th0:0,res:null};$('watch').textContent='0.00 s';status('Ready: press Run','');showLive(0)}
+function status(t,c){const e=$('status');e.textContent=t;e.className='status '+(c||'')}
+function showLive(w){const j=S.jet,P=st&&st.phase==='run'?S.m*G*R*w:0;
+  $('live').innerHTML=[['Flow Q',(j.Q*6e4).toFixed(2)+' L/min'],['Jet speed',j.v.toFixed(2)+' m/s'],['Jet power P_in',j.Pin.toFixed(3)+' W'],['Wheel',Math.round(w*60/(2*Math.PI))+' rpm'],['Cup speed u/v',(w*RP/Math.max(j.vw,1e-9)).toFixed(2)],['Lifting power',P.toFixed(3)+' W'],['Above start line',st?(st.y*100).toFixed(0)+' cm':'−70 cm']].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('')}
+function step(dt){const J=IW+S.m*R*R;let a=(torque(st.w)-S.m*G*R-(st.w>0?TF:0))/J;st.w+=a*dt;
+  if(st.w<0)st.w=0;st.th+=st.w*dt;st.y+=st.w*R*dt;st.t+=dt;
+  if(st.t0===null&&st.y>=0){st.t0=st.t;st.th0=st.th}
+  if(st.t0!==null&&st.y>=S.h){finish()}}
+function finish(){const t=st.t-st.t0,n=(st.th-st.th0)/(2*Math.PI);const PA=S.m*G*S.h/t,T=S.m*G*R,w=2*Math.PI*n/t,PB=T*w;
+  st.res={d:S.d*1000,m:S.m*1000,h:S.h,t,n,PA,PB,T,w,Pin:S.jet.Pin,Q:S.jet.Q,v:S.jet.v,A:S.jet.A,eta:100*PA/S.jet.Pin,etas:100*PA/S.p[2],P:S.p[2]};
+  st.phase='done';last=st.res;log.push(st.res);try{localStorage.setItem('peltonLogV8',JSON.stringify(log))}catch(e){}
+  $('watch').textContent=t.toFixed(2)+' s';status('Finish line reached: run logged','ok');renderLog();drawChart();eqs()}
+function renderLog(){$('logEmpty').style.display=log.length?'none':'block';
+  $('log').tBodies[0].innerHTML=log.map((r,i)=>`<tr><td>${i+1}</td><td>${r.d.toFixed(1)}</td><td>${Math.round(r.m)}</td><td>${r.t.toFixed(2)}</td><td>${r.n.toFixed(1)}</td><td>${r.PA.toFixed(4)}</td><td>${r.PB.toFixed(4)}</td><td>${r.eta.toFixed(1)}</td><td>${r.etas.toFixed(2)}</td></tr>`).join('')}
+function eqs(){const r=last,j=S.jet;const f=(x,n=3)=>Number(x).toFixed(n);
+  const L=r?[['1 · First law',`P_in = P_out + losses → ${f(r.Pin,3)} W = ${f(r.PA,3)} W + ${f(r.Pin-r.PA,3)} W`],
+   ['2 · Flow',`Q = V/t = ${(r.Q*6e4).toFixed(2)} L/min = ${r.Q.toExponential(3)} m³/s · ṁ = ρQ = ${f(RHO*r.Q,3)} kg/s`],
+   ['3 · Jet velocity',`A = π(${f(r.d/1000,4)})²/4 = ${r.A.toExponential(3)} m² · v_jet = Q/A = ${f(r.v,2)} m/s`],
+   ['4 · Input power',`P_in = ½ · ${f(RHO*r.Q,3)} · ${f(r.v,2)}² = ${f(r.Pin,3)} W`],
+   ['5 · Output, method A',`P_out = mgh/t = ${f(r.m/1000,3)} · 9.81 · ${f(r.h,2)} / ${f(r.t,2)} = ${f(r.PA,4)} W`],
+   ['6 · Output, method B',`T = mg·r_eff (r_eff = 5 mm spool + ½ of the 0.5 mm string) = ${f(r.m/1000,3)} · 9.81 · 0.00525 = ${f(r.T,4)} N·m · ω = 2πn/t = 2π·${f(r.n,2)}/${f(r.t,2)} = ${f(r.w,2)} rad/s · P_out = ${f(r.PB,4)} W`],
+   ['7 · Turbine efficiency',`η = P_out/P_in = ${f(r.PA,4)}/${f(r.Pin,3)} = ${f(r.eta,1)} %`],
+   ['8 · System efficiency',`η_sys = P_out/P_pump = ${f(r.PA,4)}/${r.P} W = ${f(r.etas,2)} %`]]
+   :[['Before the first run',`Jet now: Q = ${(j.Q*6e4).toFixed(2)} L/min, v_jet = ${f(j.v,2)} m/s, P_in = ${f(j.Pin,3)} W. Press Run to fill in Equations 1–8.`]];
+  $('eqs').innerHTML=L.map(([a,b])=>`<div><b>${a}</b><code>${b}</code></div>`).join('')}
+function drawChart(){const s=$('svg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const pl=48,pr=12,pt=12,pb=38;
+  const pts=[],gs=gStep();for(let g=gs;g<=GMAX;g+=gs){const w=steadyW(g/1000);pts.push([g,(g/1000)*G*R*w])}
+  const lg=log.filter(r=>r.m<=GMAX);const mx=Math.max(0.01,...pts.map(p=>p[1]),...lg.map(r=>r.PA))*1.12;const X=g=>pl+(g/GMAX)*(W-pl-pr),Y=p=>H-pb-(p/mx)*(H-pt-pb);
+  const tk=[10,20,25,50,100,200,250,500].find(t=>GMAX/t<=(W<520?3:6))||500;
+  const bp=pts.reduce((a,b)=>b[1]>a[1]?b:a);const cs=getComputedStyle(document.documentElement);const mute=cs.getPropertyValue('--mute'),wat=cs.getPropertyValue('--water');
+  let o=`<line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" stroke="${mute}"/><line x1="${pl}" y1="${pt}" x2="${pl}" y2="${H-pb}" stroke="${mute}"/>`;
+  for(let g=0;g<=GMAX;g+=tk)o+=`<text x="${X(g)}" y="${H-pb+16}" font-size="12" text-anchor="middle" fill="${mute}">${g}</text>`;
+  o+=`<text x="${(W+pl)/2}" y="${H-4}" font-size="13" text-anchor="middle" fill="${mute}">load m (g)</text>`;
+  for(let i=0;i<=4;i++){const p=mx/1.12*i/4;o+=`<text x="${pl-6}" y="${Y(p)+4}" font-size="12" text-anchor="end" fill="${mute}">${p.toFixed(mx<0.3?3:2)}</text>`}
+  o+=`<text x="12" y="${pt+8}" font-size="13" fill="${mute}">W</text>`;
+  o+=`<polyline fill="none" stroke="${wat}" stroke-width="2.5" points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+  o+=`<circle cx="${X(bp[0])}" cy="${Y(bp[1])}" r="5" fill="none" stroke="${wat}" stroke-width="2"/><text x="${X(bp[0])}" y="${Y(bp[1])-10}" font-size="13" text-anchor="middle" fill="${wat}">best ≈ ${bp[0]} g, ${bp[1].toFixed(3)} W (η ${(100*bp[1]/S.jet.Pin).toFixed(0)}%)</text>`;
+  o+=lg.map(r=>`<circle cx="${X(r.m)}" cy="${Y(r.PA)}" r="5" fill="#ff5a1f"/>`).join('');s.innerHTML=o}
+/* ---------- canvas ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');
+if(!cx.roundRect)cx.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};let drops=[],jetP=[],acc=0,lastT=performance.now();
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+function size(){const r=$('fig').getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;cx.setTransform(dpr*r.width/1000,0,0,dpr*r.height/600,0,0)}
+const WC={x:250,y:215},SC=1.25,RPX=RP*1000*SC,RW=78.8*SC,NY=WC.y+67.5*SC,PX=WC.x-98*SC,NX=WC.x-52*SC;
+function waterY(){return Math.min(560,NY+S.lift*1000*SC)}
+function scene(){const ink=css('--ink'),mute=css('--mute'),wat=css('--water'),wlt=css('--waterlt'),wood=css('--wood'),cdc=css('--cd'),cup=css('--cup'),bg=css('--panel');
+  cx.fillStyle=bg;cx.fillRect(0,0,1000,600);
+  cx.fillStyle=mute;cx.fillRect(0,572,1000,2);
+  // tank: water surface S.lift below the jet
+  const wy=waterY();cx.fillStyle=wlt;cx.fillRect(60,wy,400,572-wy);cx.strokeStyle=ink;cx.lineWidth=2.5;cx.strokeRect(60,Math.min(wy-12,350),400,572-Math.min(wy-12,350));
+  cx.fillStyle=wat;cx.globalAlpha=.25;cx.fillRect(60,wy,400,572-wy);cx.globalAlpha=1;
+  cx.fillStyle=mute;cx.font='15px Barlow, sans-serif';cx.fillText('water tank (closed loop)',230,520);
+  cx.fillStyle='#1f2328';cx.fillRect(80,536,72,34);cx.fillStyle='#fff';cx.font='12px Barlow, sans-serif';cx.fillText('pump (IP68)',85,557);
+  // hose: from the submerged pump straight up onto the post's barb
+  const by=NY+27*SC;cx.strokeStyle='#0f766e';cx.lineWidth=6;cx.lineJoin='round';cx.beginPath();cx.moveTo(116,536);cx.lineTo(116,by+40);cx.lineTo(PX,by+14);cx.lineTo(PX,by);cx.stroke();
+  cx.fillStyle=ink;cx.font='12px Barlow, sans-serif';cx.fillText('10 mm hose',124,by+58);
+  // platform arm + guide boss + clip (cut), and the one-piece nozzle post
+  cx.fillStyle=css('--line');cx.strokeStyle=ink;cx.lineWidth=1.2;cx.fillRect(PX-24,WC.y+30*SC,60,6*SC);cx.strokeRect(PX-24,WC.y+30*SC,60,6*SC);
+  cx.fillRect(PX-13*SC,WC.y+8*SC,26*SC,22*SC);cx.strokeRect(PX-13*SC,WC.y+8*SC,26*SC,22*SC);
+  cx.fillStyle='#fca5a5';cx.fillRect(PX-11*SC,WC.y+6*SC,22*SC,2*SC);
+  cx.fillStyle='#fdba74';cx.strokeStyle=ink;cx.lineWidth=1.5;cx.beginPath();
+  cx.moveTo(PX-8.5*SC,WC.y+4*SC);cx.lineTo(PX+8.5*SC,WC.y+4*SC);cx.lineTo(PX+8.5*SC,NY-7*SC);cx.lineTo(NX-6*SC,NY-7*SC);cx.lineTo(NX,NY-3.75*SC);cx.lineTo(NX,NY+3.75*SC);
+  cx.lineTo(NX-6*SC,NY+7*SC);cx.lineTo(PX+7*SC,NY+7*SC);cx.lineTo(PX+7*SC,NY+16*SC);cx.lineTo(PX+5*SC,NY+16*SC);cx.lineTo(PX+5*SC,by);cx.lineTo(PX-5*SC,by);cx.lineTo(PX-5*SC,NY+16*SC);cx.lineTo(PX-8.5*SC,NY+12*SC);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle=ink;cx.font='13px Barlow, sans-serif';cx.fillText('nozzle post',PX-70,WC.y+60);cx.fillText('nozzle '+(S.d*1000).toFixed(1)+' mm',NX-40,NY+34);
+  // jet (horizontal, under the wheel)
+  const jw=Math.max(2,S.d*1000*SC*0.8);cx.strokeStyle=wat;cx.lineWidth=jw;cx.globalAlpha=.6;cx.beginPath();cx.moveTo(NX,NY);cx.lineTo(WC.x+14*SC,NY);cx.stroke();cx.globalAlpha=1;
+  cx.fillStyle='#fff';for(const p of jetP){cx.globalAlpha=.8;cx.fillRect(p,NY-1,6,2)}cx.globalAlpha=1;
+  cx.strokeStyle=mute;cx.lineWidth=1;cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(WC.x+40,NY);cx.lineTo(WC.x+40,wy);cx.stroke();cx.setLineDash([]);cx.fillStyle=mute;cx.font='12px Barlow, sans-serif';cx.fillText('jet '+(S.lift*100).toFixed(1)+' cm above the water',WC.x+46,(NY+wy)/2+4);
+  // shaft line to the frame (TA-style unfolded view)
+  cx.strokeStyle=mute;cx.lineWidth=5;cx.beginPath();cx.moveTo(WC.x,WC.y);cx.lineTo(905,WC.y);cx.stroke();
+  // splash wall
+  cx.fillStyle='rgba(253,230,138,.85)';cx.fillRect(470,95,10,250);cx.fillStyle=mute;cx.font='12px Barlow, sans-serif';cx.fillText('splash wall',440,88);
+  // frame + pillow blocks + spool
+  cx.fillStyle=wood;cx.fillRect(560,WC.y+14,330,14);cx.fillRect(570,WC.y+28,16,344);cx.fillRect(866,WC.y+28,16,344);
+  for(const bx of [640,800]){cx.fillStyle=css('--line');cx.fillRect(bx-24,WC.y-20,48,34);cx.strokeStyle=ink;cx.lineWidth=1.2;cx.strokeRect(bx-24,WC.y-20,48,34);cx.beginPath();cx.arc(bx,WC.y,10,0,7);cx.stroke()}
+  cx.fillStyle=ink;cx.font='13px Barlow, sans-serif';cx.fillText('608 bearings',682,WC.y-30);
+  const spX=720;cx.fillStyle='#fcd34d';cx.fillRect(spX-22,WC.y-13,44,26);cx.strokeStyle=ink;cx.strokeRect(spX-22,WC.y-13,44,26);
+  const th=st?st.th:0;cx.strokeStyle='#92400e';cx.lineWidth=2;for(let k=0;k<3;k++){const yy=WC.y-13+((th*8+k*9)%26+26)%26;cx.beginPath();cx.moveTo(spX-22,yy);cx.lineTo(spX+22,yy);cx.stroke()}
+  cx.fillStyle=ink;cx.fillText('spool r = 6 mm',spX-44,WC.y+52);
+  // lines + load (70 cm run-up below the start line)
+  const yStart=430,k=190,yFin=yStart-S.h*k;cx.setLineDash([8,6]);cx.strokeStyle=css('--acc')||'#ff5a1f';cx.lineWidth=1.6;
+  for(const [yy,t] of [[yStart,'start line'],[yFin,'finish line']]){cx.beginPath();cx.moveTo(700,yy);cx.lineTo(860,yy);cx.stroke();cx.fillStyle='#ff5a1f';cx.fillText(t,800,yy+16)}
+  cx.setLineDash([]);cx.fillStyle='#ff5a1f';cx.fillText('h = '+S.h.toFixed(2)+' m',604,(yStart+yFin)/2);
+  cx.strokeStyle='#ff5a1f';cx.beginPath();cx.moveTo(662,yStart);cx.lineTo(662,yFin);cx.stroke();
+  const yl=yStart-((st?st.y:-PRE))*k,lw=26+Math.min(S.m,1.5)*14;
+  cx.strokeStyle=ink;cx.lineWidth=1.3;cx.beginPath();cx.moveTo(spX+22,WC.y);cx.lineTo(spX+22,yl-26);cx.stroke();
+  cx.fillStyle=css('--line');cx.beginPath();cx.moveTo(spX+22-lw/2,yl-26);cx.lineTo(spX+22+lw/2,yl-26);cx.lineTo(spX+22+lw/2.6,yl);cx.lineTo(spX+22-lw/2.6,yl);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle='#d4a373';cx.fillRect(spX+22-lw/2.4,yl-18,lw/1.2,12);cx.fillStyle=ink;cx.textAlign='right';cx.fillText(Math.round(S.m*1000)+' g',spX+22-lw/2-6,yl-8);cx.textAlign='left';
+  // wheel (20 cups; turns anticlockwise in this view)
+  cx.save();cx.translate(WC.x,WC.y);
+  const gr=cx.createRadialGradient(0,0,10,0,0,60*SC);gr.addColorStop(0,'#fff');gr.addColorStop(.55,cdc);gr.addColorStop(1,cdc);cx.fillStyle=gr;cx.beginPath();cx.arc(0,0,60*SC,0,7);cx.fill();cx.strokeStyle=ink;cx.lineWidth=1.2;cx.stroke();
+  cx.fillStyle='#c4b5fd';cx.beginPath();cx.arc(0,0,22*SC,0,7);cx.fill();cx.stroke();cx.fillStyle=mute;cx.beginPath();cx.arc(0,0,4*SC,0,7);cx.fill();
+  cx.rotate(-th);
+  for(let i=0;i<20;i++){cx.save();cx.rotate(i*Math.PI/10);
+    // cup seen face-on: block from r 60 to 78.8, bowl opening faces the jet (against the rotation)
+    cx.fillStyle=cup;cx.strokeStyle=ink;cx.lineWidth=1.1;const r0=60*SC,r1=78.8*SC,t=8*SC;
+    cx.beginPath();cx.roundRect(0,-r1,t,r1-r0,3);cx.fill();cx.stroke();
+    cx.fillStyle=bg;cx.beginPath();cx.ellipse(t,-(r0+r1)/2-4,t*0.75,(r1-r0)*0.36,0,Math.PI/2,3*Math.PI/2);cx.fill();
+    cx.restore()}
+  cx.restore();
+  // rotation arrow (anticlockwise: the bottom moves right with the jet)
+  cx.strokeStyle=ink;cx.lineWidth=1.5;cx.beginPath();cx.arc(WC.x,WC.y,RW+22,0.55,1.25);cx.stroke();
+  const ae=0.55;cx.beginPath();cx.moveTo(WC.x+(RW+22)*Math.cos(ae-0.1),WC.y+(RW+22)*Math.sin(ae-0.1));cx.lineTo(WC.x+(RW+30)*Math.cos(ae+0.02),WC.y+(RW+30)*Math.sin(ae+0.02));cx.lineTo(WC.x+(RW+14)*Math.cos(ae+0.02),WC.y+(RW+14)*Math.sin(ae+0.02));cx.closePath();cx.fillStyle=ink;cx.fill();
+  cx.font='13px Barlow, sans-serif';cx.fillText('anticlockwise',WC.x+RW+18,WC.y+RW-18);
+  // spray
+  cx.fillStyle=wat;for(const p of drops){cx.globalAlpha=Math.max(0,1-p.age/1.4);cx.fillRect(p.x,p.y,3,3)}cx.globalAlpha=1;
+  cx.fillStyle=mute;cx.font='12px Barlow, sans-serif';cx.fillText('not to scale: wheel shown face-on, shaft drawn sideways as on the TA sheet',20,594)}
+function frame(now){const real=Math.min((now-lastT)/1000,0.05);lastT=now;
+  if(st&&st.phase==='run'){let simdt=real*S.speed;const h=1e-4;let n=Math.ceil(simdt/h);for(let i=0;i<n&&st.phase==='run';i++)step(simdt/n);
+    if(st.phase==='run'){$('watch').textContent=(st.t0===null?'0.00':(st.t-st.t0).toFixed(2))+' s';
+      if(st.w<1e-3&&st.t>0.5){st.phase='stall';status('Wheel stalls: load too heavy for this jet','bad')}}
+    showLive(st.w)}
+  // particles (visual only, scaled by playback speed)
+  const on=st&&(st.phase==='run'||st.phase==='done');const vis=real*S.speed;
+  if(on){acc+=vis*S.jet.v*1000*SC;while(acc>18){jetP.push(NX);acc-=18}}
+  jetP=jetP.map(p=>p+vis*S.jet.v*1000*SC).filter(p=>p<WC.x+14*SC);
+  if(on&&Math.random()<0.9){for(let k=0;k<2;k++)drops.push({x:WC.x+(Math.random()*30-20),y:NY,vx:(Math.random()-.6)*50,vy:Math.random()*20,age:0})}
+  const wyd=waterY();drops=drops.map(p=>({x:p.x+p.vx*vis*4,y:p.y+p.vy*vis*4,vx:p.vx,vy:p.vy+9810*0.18*vis*4/4,age:p.age+vis*4})).filter(p=>p.y<wyd&&p.age<1.4);
+  if(st&&st.phase==='done'&&st.w>0){st.w=Math.max(0,st.w-40*real*S.speed);st.th+=st.w*real*S.speed}
+  scene();requestAnimationFrame(frame)}
+/* ---------- events ---------- */
+function calibrate(){const Qm=+$('c_q').value/6e4,d=(+$('c_d').value||6)/1000,mg=+$('c_m').value/1000,rpm=+$('c_rpm').value,ts=+$('c_ts').value,pw=+$('c_pw').value;
+  const L=[];if(!(Qm>0)){$('c_out').innerHTML='<div><b>Need at least T2</b><code>Type your measured flow Q first.</code></div>';return}
+  const j=jetOf(Qm,d),tf=(rpm>0&&ts>0)?IW*rpm*Math.PI/30/ts:0.0006,lim0=etaRow(d)[1]/0.025;
+  const q=mg>0?(mg*G*R+tf)/(lim0*0.5*RHO*j.Q*j.vw*RP):0.576;
+  CAL={Q:Qm,d,q,tf,pw:pw>0?pw:null};$('calopt').disabled=false;$('q').value='cal';$('d').value=(d*1000).toFixed(1);read();reset();
+  const f=(x,n=3)=>Number(x).toFixed(n);
+  L.push(['Jet (Eq. 2–4)',`v = Q/A = ${f(j.v,2)} m/s · P_in = ½ρQv² = ${f(j.Pin,3)} W (horizontal bottom jet: it meets the cups at full speed)`]);
+  L.push(['Bearing friction (T8)',ts>0?`Tf = I·ω₀/t = ${IW.toExponential(3)} · ${f(rpm*Math.PI/30,2)} / ${f(ts,1)} = ${f(tf*1000,2)} mN·m`:'not measured: 0.60 mN·m assumed']);
+  L.push(['Real factor q (T4)',mg>0?`q = (m_stall·g·r + Tf) / (${f(lim0,2)} · ½ρQ·v·Rp) = ${f(q,2)}`:'not measured: 0.576 assumed']);
+  L.push(['Calibrated prediction',`best load ≈ ${S.bestM} g · stall ≈ ${Math.round(stallG())} g · P_out ≈ ${f(S.bestM/1000*G*R*steadyW(S.bestM/1000),4)} W · η ≈ ${f(100*S.bestM/1000*G*R*steadyW(S.bestM/1000)/j.Pin,1)} %`]);
+  $('c_out').innerHTML=L.map(([a,b])=>`<div><b>${a}</b><code>${b}</code></div>`).join('')}
+$('c_go').addEventListener('click',calibrate);
+$('c_off').addEventListener('click',()=>{CAL=null;$('calopt').disabled=true;$('q').value='0.576,0.0006';$('c_out').innerHTML='';read();reset()});
+for(const id of ['d','m','h','lift','pump','q','hose','curve','speed','cq','ch','cp'])$(id).addEventListener('input',()=>{read();if(st.phase!=='run')reset()});
+$('run').addEventListener('click',()=>{read();reset();if(torque(0)<=S.m*G*R+TF){st.phase='stall';status('Wheel cannot start: lower the load or use a smaller nozzle','bad');return}st.phase='run';status('Running: timing starts at the start line','')});
+$('reset').addEventListener('click',()=>{read();reset()});
+$('best').addEventListener('click',()=>{read();$('m').value=S.bestM;read();reset();status('Load set to the predicted best: press Run','')});
+$('clear').addEventListener('click',()=>{log=[];last=null;try{localStorage.removeItem('peltonLogV8')}catch(e){}renderLog();drawChart();eqs()});
+$('copy').addEventListener('click',async()=>{const csv='run,d_mm,m_g,t_s,n,P_A_W,P_B_W,eta_pct,eta_sys_pct\n'+log.map((r,i)=>[i+1,r.d.toFixed(1),Math.round(r.m),r.t.toFixed(3),r.n.toFixed(2),r.PA.toFixed(4),r.PB.toFixed(4),r.eta.toFixed(2),r.etas.toFixed(3)].join(',')).join('\n');
+  try{await navigator.clipboard.writeText(csv);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy not allowed here'}setTimeout(()=>$('copy').textContent='Copy log (CSV)',1600)});
+const ro=new ResizeObserver(()=>{size();drawChart()});ro.observe($('fig'));ro.observe($('chart'));
+read();reset();renderLog();if(log.length)last=log[log.length-1];eqs();size();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
